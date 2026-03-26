@@ -1,0 +1,88 @@
+    # batch_size = 4
+    # data_batch = []
+    # for data in tqdm(dataset):
+    #     data_batch.append(data)
+    #     if len(data_batch) == batch_size:
+    #         res_batch = batch_prediction(data_batch, processed_list, input_builder, llm_generator)
+    #         for res in res_batch:
+    #             print(json.dumps(res)) if args.debug else None
+    #             # 将预测结果转换为JSON格式字符串，并写入到文件file_out中，后面加上换行符
+    #             file_out.write(json.dumps(res) + "\n")
+    #             # 强制将缓冲区的内容写入到文件中，确保即使程序在写入操作后立即终止也能保存数据
+    #             file_out.flush()
+    #         data_batch = []
+    #
+    # # 处理剩余数据
+    # if data_batch:
+    #     res_batch = batch_prediction(data_batch, processed_list, input_builder, llm_generator)
+    #     for res in res_batch:
+    #         print(json.dumps(res)) if args.debug else None
+    #         # 将预测结果转换为JSON格式字符串，并写入到文件file_out中，后面加上换行符
+    #         file_out.write(json.dumps(res) + "\n")
+    #         # 强制将缓冲区的内容写入到文件中，确保即使程序在写入操作后立即终止也能保存数据
+    #         file_out.flush()
+
+    # 关闭文件
+
+
+def batch_prediction(data_batch, processed_list, input_builder, llm_generator):
+    msg_batch = []
+    id_batch = []
+    result_batch = []
+
+    for data in data_batch:
+        # 从数据字典中提取问题、答案和ID
+        question = data["question"]
+        answer = data["answer"]
+        id = data["id"]
+        ground_paths = data["ground_paths"]
+        predicted_paths = data["predicted_paths"]
+
+        # 如果ID已经在处理列表中，则跳过该数据
+        if id in processed_list:
+            continue
+
+        # 处理输入数据
+        input_str, input_data = input_builder.process_input_reason(data)
+        msg = [
+            {
+                "role": "system",
+                "content": "You are a helpful Knowledge Graph assistant."
+            },
+            {
+                "role": "user",
+                "content": input_str
+            }
+        ]
+        msg_batch.append(msg)
+        id_batch.append({
+            "id": id,
+            "question": question,
+            "input_str": input_str,
+            "answer": answer,
+            "ground_paths": ground_paths,
+            "predicted_paths": predicted_paths,
+            "input_data": input_data
+        })
+
+    # 使用模型生成预测答案
+    if msg_batch:
+        prediction_answers = llm_generator.generate_text(msg_batch)
+        for i, prediction_answer in enumerate(prediction_answers):
+            data = id_batch[i]
+            result = {
+                "id": data["id"],  # 问题的唯一标识符
+                "question": data["question"],  # 原始问题
+                "prediction": prediction_answer,  # 预测答案
+                "ground_truth": data["answer"],  # 真实答案（用于对比）
+                "input": data["input_str"],  # 处理后的输入数据（用于模型生成预测）
+                "ground_paths": data["ground_paths"],  # 真实路径
+                "predicted_paths": data["predicted_paths"],  # 预测路径
+                "flag_lists_of_paths_empty": data["input_data"]['flag_lists_of_paths_empty'],  # 路径是否为空
+                "tokens_num": data["input_data"]['tokens_num'],  # 输入数据的token数量
+                "flag_has_answer": data["input_data"]['flag_has_answer'],  # 是否有答案
+                "flag_has_ground_paths": data["input_data"]['flag_has_ground_paths'],  # 是否有真实路径
+            }
+            result_batch.append(result)
+
+    return result_batch

@@ -1,0 +1,157 @@
+import shutil
+import os
+from time import sleep
+
+from pykeen.triples import TriplesFactory
+from pykeen.pipeline import pipeline
+from pykeen import predict
+import pandas as pd
+
+
+def copy_file_to_directory(src_file, dest_directory):
+    try:
+        # 确保目标目录存在
+        if not os.path.exists(dest_directory):
+            os.makedirs(dest_directory)
+        # 构建目标文件路径
+        dest_file = os.path.join(dest_directory, os.path.basename(src_file))
+        # 复制文件
+        shutil.copy(os.path.abspath(src_file), os.path.abspath(dest_file))
+
+        print(f"文件 {src_file} 已成功复制到 {dest_file}")
+    except Exception as e:
+        print(f"复制文件时出错: {e}")
+
+
+def load_mapping(file_path):
+    mapping = {}
+    with open(file_path, 'r', encoding='utf-8') as file:
+        for line in file:
+            key, value = line.strip().split('\t')
+            mapping[key] = int(value)
+    return mapping
+
+
+def get_entity_id(entity_name, triples_factory):
+    if entity_name in triples_factory.entity_to_id:
+        return triples_factory.entity_to_id[entity_name]
+    else:
+        return None
+
+
+def get_relation_id(relation_name, triples_factory):
+    if relation_name in triples_factory.relation_to_id:
+        return triples_factory.relation_to_id[relation_name]
+    else:
+        return None
+
+
+def train(all_epochs=2000, save_times=1):
+    for i in range(save_times):
+        epochs = all_epochs // save_times * (i + 1)
+        result = pipeline(
+            training=training_triples_factory,
+            validation=testing_triples_factory,
+            testing=validation_triples_factory,
+            model='RotatE',
+            optimizer='Adam',
+            training_kwargs=dict(
+                num_epochs=epochs,
+                batch_size=20480,
+                checkpoint_name='my_checkpoint.pt',
+                checkpoint_frequency=10,
+                checkpoint_directory=CHECKPOINT_PATH
+            ),
+            random_seed=42,
+            result_tracker='wandb',
+            result_tracker_kwargs=dict(
+                project='pykeen_project',
+            ),
+            metadata=dict(
+                title='kg_medqa_240904',
+            ),
+            use_tqdm=True
+        )
+        # 为下一轮训练复制模型
+        src_file = f'{CHECKPOINT_PATH}/my_checkpoint.pt'  # 源文件的路径
+        dest_directory = f'{CHECKPOINT_PATH}/epochs_{epochs}'  # 目标目录的路径
+        copy_file_to_directory(src_file, dest_directory)
+        # 保存模型
+        result.save_to_directory(f'{CHECKPOINT_PATH}/graph_rotate')
+        print(f"第{i + 1}次训练已完成，训练epoch数为{epochs}")
+
+        # 使用模型进行预测
+        triples_to_predict = [
+            ("Dominant R wave in V1", "is_a_subtype_of", "EKG abnormalities"),
+        ]
+        score_df = predict.predict_triples(
+            model=result.model,
+            triples=triples_to_predict,
+            triples_factory=result.training,
+        )
+        print("✨score_df⬇️")
+        print(score_df)
+        print("✨score_df⬆️")
+        # # df = score_df.process(factory=train).df
+        # # df.nlargest(n=5, columns="score")
+        # # 假设 df 是你的 DataFrame
+        # df = score_df.process(factory=result.training).df
+        # # 检查列名和数据类型
+        # # print(df.columns)
+        # # print(df['score'].dtype)
+        # # 确认数据类型是数值型
+        # df['score'] = pd.to_numeric(df['score'], errors='coerce')
+        # # 检查数据是否有缺失值
+        # # print(df['score'].isnull().sum())
+        # # 筛选出score列前 5 个最大值
+        # top_n_scores = df.nlargest(n=7, columns='score')
+        # print(top_n_scores)
+        sleep(5)
+
+
+if __name__ == '__main__':
+    DATASET_NAME = 'medqa2024'
+    DATASET_PATH = f'/home/lx/datasets/{DATASET_NAME}/data'
+    CHECKPOINT_PATH = f'/home/lx/datasets/{DATASET_NAME}/model240904'
+    print("DATASET_PATH: ", DATASET_PATH)
+    print("CHECKPOINT_PATH: ", CHECKPOINT_PATH)
+    print("✨ Init Start ⬇️")
+    # 加载训练数据
+    training_path = f'{DATASET_PATH}/train.txt'
+    testing_path = f'{DATASET_PATH}/test.txt'
+    validation_path = f'{DATASET_PATH}/valid.txt'
+    print("training_path: ", training_path)
+    print("testing_path: ", testing_path)
+    print("validation_path: ", validation_path)
+    # 加载实体和关系的ID映射
+    entity_to_id_path = f'{DATASET_PATH}/entity2id.txt'
+    relation_to_id_path = f'{DATASET_PATH}/relation2id.txt'
+    entity_to_id = load_mapping(entity_to_id_path)
+    relation_to_id = load_mapping(relation_to_id_path)
+    print("entity_to_id_path: ", entity_to_id_path)
+    print("relation_to_id_path: ", relation_to_id_path)
+    # 加载训练数据
+    print("training_triples_factory⬇️")
+    training_triples_factory = TriplesFactory.from_path(
+        training_path,
+        entity_to_id=entity_to_id,
+        relation_to_id=relation_to_id,
+        create_inverse_triples=True,
+    )
+    print("testing_triples_factory⬇️")
+    testing_triples_factory = TriplesFactory.from_path(
+        testing_path,
+        entity_to_id=entity_to_id,
+        relation_to_id=relation_to_id
+    )
+    print("validation_triples_factory⬇️")
+    validation_triples_factory = TriplesFactory.from_path(
+        validation_path,
+        entity_to_id=entity_to_id,
+        relation_to_id=relation_to_id,
+    )
+    print("✨ Init End ⬆️")
+    print("✨ Start Training ⬇️")
+    train(all_epochs=3000, save_times=1)
+    print("✨ End Training ⬆️")
+    # CUDA_VISIBLE_DEVICES=1 python ./src4medqa/train/graph_trainer.py

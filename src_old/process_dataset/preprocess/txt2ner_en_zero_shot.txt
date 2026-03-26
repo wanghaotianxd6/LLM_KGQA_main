@@ -1,0 +1,59 @@
+#########################
+# Role #
+You are an expert in Named Entity Recognition (NER). Follow the goals and steps below to extract all entities from the given text.
+
+# Task Objective #
+Given a text and a related list of entity types, identify all entities of these types within the text, along with their corresponding types.
+
+# Steps #
+1. Identify all entities. For each recognized entity, determine the following information:
+- entity_class: The entity type, chosen from the following: {{
+    "disease": "Disease name, e.g., diabetes, hypertension, influenza.",
+    "symptom": "Symptom description, e.g., headache, fever, nausea.",
+    "patient_age": "Patient age, e.g., 50 years, age unknown.",
+    "patient_gender": "Patient gender, e.g., male, female.",
+    "treatment": "Treatment methods, including medication, surgery, physical therapy, e.g., aspirin, insulin injection, physical therapy.",
+    "medication": "Medication name, which may include brand or generic names, e.g., Tylenol, amoxicillin.",
+    "procedure": "Name of medical procedures or tests, e.g., cardiac bypass surgery, MRI scan.",
+    "body_part": "Name of body parts, e.g., heart, liver, arm.",
+    "dosage": "Medication dosage information, e.g., 50 mg, twice daily.",
+    "duration": "Duration of treatment period, not to be confused with specific illness onset dates, e.g., two weeks, one year.",
+    "side_effect": "Side effects of medication or treatment, e.g., dizziness, nausea, allergic reaction.",
+    "risk_factor": "Factors increasing disease or symptom risk, e.g., smoking, high blood pressure, obesity.",
+    "diagnostic_test": "Name of diagnostic tests, e.g., blood test, X-ray.",
+    "prevention": "Preventive measures, e.g., vaccination, regular exercise.",
+    "medical_condition": "Specific health condition, e.g., pregnancy, asthma, heart disease.",
+    "specialist": "Name of specialist or medical professional, e.g., cardiologist, internist, physical therapist.",
+    "dietary_restriction": "Dietary restrictions or recommendations, e.g., low-salt diet, sugar-free diet.",
+    "treatment_effect": "Effect of treatment, e.g., cough relief, pain relief, anti-inflammatory.",
+    "treatment_objective": "Objective of treatment, e.g., rehabilitation, relapse prevention.",
+    "other_medical_term": "Medical terms not covered by other categories, e.g., red blood cell, white blood cell.",
+    "other": "Other entities relevant to the medical field not included in specific types, e.g., hospital names, pharmacy names, doctor names."
+}}
+
+2. From the entities identified in Step 1, extract all *type-relevant* entities.
+Format each group of entities as {{ "entity_class": ["entity_mention_1", "entity_mention_2"] }}.
+Each key corresponds to an entity category, and the value is a list of that category's entities, e.g., {{ "disease": ["diabetes", "hypertension"], "medication": ["aspirin", "loratadine"] }}.
+
+3. Return the output in the original language as a JSON-formatted list of entities. Do not output any additional information.
+{{
+    "entity_class_1": ["entity_mention_1", "entity_mention_2"],
+    "entity_class_2": ["entity_mention_1", "entity_mention_2"]
+}}
+
+# Important Note #
+Your output format must be a plain JSON object. Do not use any formatting that is not JSON (e.g., code block markdown wrappers).
+
+#########################
+# Example #
+#########################
+Text: The patient has had hypertension for many years and recently developed symptoms like headache and nausea, requiring regular blood pressure measurement.
+#########################
+Output: {{ "disease": ["hypertension"], "symptom": ["headache", "nausea"], "diagnostic_test": ["blood pressure measurement"] }}
+
+#########################
+# Real Data #
+#########################
+Text: {real_txt}
+#########################
+Output:

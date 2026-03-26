@@ -1,0 +1,69 @@
+###########################
+# Role #
+You are an expert in knowledge graph reasoning. Please answer the questions according to the following goals and steps.
+
+# Objective Task #
+Please answer the given questions according to the reasoning path, select the answer from the given options and return only the answer.
+
+# Steps #
+1. Read the reasoning path involved in the text.
+
+2. Read the questions raised in the text.
+
+3. Select the answer from the given options and return only the answer.
+
+# Important Tips #
+You only need to return the answer, no need to return other content.
+
+###########################
+# Text #
+############################
+Reasoning Paths:
+Pregnancy -> may_cause -> Hyponatraemia -> may_cause -> Moxetumomab pasudotox (6.544)
+Pregnancy -> may_cause -> Pruritus -> may_cause -> Fox-Fordyce disease (8.479)
+Pregnancy -> may_cause -> Pruritus -> may_cause -> Fox-Fordyce disease (8.479)
+Pregnancy -> may_cause -> Pruritus -> may_cause -> Trametinib (6.251)
+Pregnancy -> may_cause -> Hyponatraemia -> may_cause -> Moxetumomab pasudotox (6.544)
+Pregnancy -> may_cause -> Hyperpigmentation -> may_cause -> Tattoo (6.928)
+Pregnancy -> may_cause -> T wave inversion -> may_cause -> Ischaemic heart disease (7.448)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Haematometra (13.782)
+Pregnancy -> may_cause -> Breathlessness -> may_cause -> Nitrofurantoin (6.817)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Haematometra (13.782)
+Pregnancy -> may_cause -> Human chorionic gonadotrophin levels raised (serum) -> may_cause -> Pregnancy (8.816)
+Pregnancy -> may_cause -> Red cell production reduced -> may_cause -> Intrinsic factor deficiency (congenital) (6.563)
+Pregnancy -> may_cause -> ESR raised -> may_cause -> Churg-Strauss syndrome (8.606)
+Pregnancy -> may_cause -> T wave inversion -> may_cause -> Pulmonary hypertension (6.716)
+Pregnancy -> may_cause -> Red cell production reduced -> may_cause -> Intrinsic factor deficiency (congenital) (6.563)
+Pregnancy -> may_cause -> Back pain -> may_cause -> Spondylosis (7.675)
+Pregnancy -> may_cause -> Hepatic steatosis -> may_cause -> Congenital generalized lipodystrophy type 2 (5.808)
+Pregnancy -> may_cause -> Human chorionic gonadotrophin levels raised (serum) -> may_cause -> Pregnancy (8.816)
+Pregnancy -> may_cause -> Constipation -> may_cause -> Urine indicans raised (6.554)
+Pregnancy -> may_cause -> Hepatic steatosis -> may_cause -> Congenital generalized lipodystrophy type 2 (5.808)
+Pregnancy -> may_cause -> ESR raised -> may_cause -> Churg-Strauss syndrome (8.606)
+Pregnancy -> may_cause -> Breathlessness -> may_cause -> Nitrofurantoin (6.817)
+Pregnancy -> may_cause -> Intrahepatic cholestasis of pregnancy -> may_cause -> Alanine transaminase levels raised (plasma or serum) (7.418)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Cushing disease (7.396)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Cushing disease (7.396)
+Pregnancy -> may_cause -> Hyperpigmentation -> may_cause -> Dermatopathia pigmentosa reticularis (7.295)
+Pregnancy -> may_cause -> Intrahepatic cholestasis of pregnancy -> may_cause -> Alanine transaminase levels raised (plasma or serum) (7.418)
+Pregnancy -> may_cause -> Pruritus -> may_cause -> Trametinib (6.251)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Hydatidiform mole (6.877)
+Pregnancy -> may_cause -> Hyperpigmentation -> may_cause -> Dermatopathia pigmentosa reticularis (7.295)
+Pregnancy -> may_cause -> Back pain -> may_cause -> Spondylosis (7.675)
+Pregnancy -> may_cause -> Amenorrhoea -> may_cause -> Hydatidiform mole (6.877)
+Pregnancy -> may_cause -> Hyperpigmentation -> may_cause -> Tattoo (6.928)
+Pregnancy -> may_cause -> Sex hormone binding globulin raised (serum) -> may_cause -> Ethinylestradiol (8.692)
+Pregnancy -> may_cause -> Constipation -> may_cause -> Urine indicans raised (6.554)
+Pregnancy -> may_cause -> T wave inversion -> may_cause -> Ischaemic heart disease (7.448)
+Pregnancy -> may_cause -> Sex hormone binding globulin raised (serum) -> may_cause -> Ethinylestradiol (8.692)
+
+Question:
+A 23-year-old pregnant woman at 22 weeks gestation presents with burning upon urination. She states it started 1 day ago and has been worsening despite drinking more water and taking cranberry extract. She otherwise feels well and is followed by a doctor for her pregnancy. Her temperature is 97.7°F (36.5°C), blood pressure is 122/77 mmHg, pulse is 80/min, respirations are 19/min, and oxygen saturation is 98% on room air. Physical exam is notable for an absence of costovertebral angle tenderness and a gravid uterus. Which of the following is the best treatment for this patient?
+
+Choices:
+Ampicillin
+Ceftriaxone
+Doxycycline
+Nitrofurantoin
+############################
+Answer:

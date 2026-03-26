@@ -1,0 +1,4 @@
+llm:
+  base_url: https://one.idealx.cn/v1/
+  api_key: sk-brFQJrWw269DJmGD75D0C7Bf86F44e6eA4D1229307359518
+  model_name: glm-4-plus

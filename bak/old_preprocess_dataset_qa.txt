@@ -1,0 +1,32 @@
+def save_dataset(file_type, data_path, save_path):
+    print("✨ 文件类型 ➡️", file_type)
+    train_dataset = datasets.load_dataset(data_path, split=dataset_split)   # 加载当前数据集
+    num_no_ground_paths = 0
+    with open(save_path, "w", encoding='utf-8') as f:
+        print("✨ Processing ➡️", data_path)
+        for data in tqdm(train_dataset, total=len(train_dataset)):
+            sft_example = format_prompt_factory(data, input_builder)
+            if sft_example is None:
+                num_no_ground_paths += 1
+                print(data["id"], "❌ No paths found for this example. num_no_ground_paths ➡️", num_no_ground_paths)
+                continue
+            f.write(json.dumps(sft_example) + "\n")
+        # print("✨ Number of process: {}".format(N_CPUS))
+        # with mp.Pool(N_CPUS) as pool:
+        # imap_unordered
+        # for example in tqdm(pool.imap(format_prompt_factory, train_dataset),
+        #                     total=len(train_dataset)):
+        #     f.write(json.dumps(example) + "\n")
+    # 对数据集的每个样例应用formatting_prompts_func函数，并移除不再需要的列
+    # train_dataset = train_dataset.map(
+    #     format_prompt_factory,
+    #     remove_columns=list(train_dataset.column_names),  # 移除不再需要的列
+    #     num_proc=N_CPUS,  # 使用指定的CPU核心数进行并行处理
+    # )
+
+    # if file_type == "jsonl":
+    #     train_dataset.to_json(save_path, orient="records", lines=True)
+    # elif file_type == "csv":
+    #     train_dataset.to_csv(save_path, index=False)
+    # else:
+    #     raise ValueError("❎ Invalid file type: {}".format(file_type))

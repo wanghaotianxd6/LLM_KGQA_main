@@ -1,0 +1,32 @@
+pybind11
+torch
+openai
+transformers
+trl
+peft
+datasets
+accelerate
+networkx
+graph-walker
+tqdm
+sentencepiece
+wandb
+deepspeed
+## 缺失
+python-dotenv
+tiktoken
+# IDE提示
+scikit-learn
+pandas
+
+# 新增
+pykeen
+numpy
+sentence-transformers
+PyYAML
+
+psutil
+einops
+pynvml
+nvidia-ml-py
+neo4j

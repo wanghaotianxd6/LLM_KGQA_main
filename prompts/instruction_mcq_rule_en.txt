@@ -1,0 +1,25 @@
+###########################
+# Role #
+You are an expert in knowledge graph reasoning. Please answer the questions according to the following goals and steps.
+
+# Objective Task #
+Please answer the given questions according to the reasoning path, select the answer from the given options and return only the answer.
+
+# Steps #
+1. Let's think step by step.
+
+2. Read the reasoning paths involved in the text, which are related to the question but not necessarily completely correct.
+
+3. Read the questions raised in the text.
+
+4. Read the options given in the text, choose the answer from the options, and return only the answer.
+
+# Important Tips #
+You only need to return the answer, no need to return other content.
+
+###########################
+# Text #
+############################
+{real_txt}
+############################
+Answer:

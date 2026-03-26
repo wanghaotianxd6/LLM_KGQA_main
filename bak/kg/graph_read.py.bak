@@ -1,0 +1,134 @@
+from pykeen import predict
+from pykeen.triples import TriplesFactory
+from pykeen.pipeline import pipeline
+from pykeen.models import RotatE
+from pykeen.datasets import get_dataset
+
+import torch
+from pykeen.constants import PYKEEN_CHECKPOINTS
+from torch import LongTensor
+
+import pandas as pd
+import json
+
+# CUDA_VISIBLE_DEVICES=1 python ./src/kg/graph_read.py
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+checkpoint_path = '/home/lx/models/kg/rotatE_cwq/ckpt240602/my_checkpoint.pt'
+# checkpoint_path = '/home/lx/models/kg/rotatE_webqsp/ckpt240602/my_checkpoint.pt'
+training_path = '/home/lx/datasets/graph_train_set/cwq/train.txt'
+checkpoint = torch.load(PYKEEN_CHECKPOINTS.joinpath(checkpoint_path))
+# print("✨checkpoint⬇️")
+# print(checkpoint['model_state_dict'])
+# print("✨checkpoint⬆️")
+train = TriplesFactory.from_path(
+    path=training_path,
+    entity_to_id=checkpoint['entity_to_id_dict'],
+    relation_to_id=checkpoint['relation_to_id_dict'],
+    create_inverse_triples=True,
+)
+
+# # 获取 entity_to_id 和 relation_to_id 字典
+# entity_to_id = train.entity_to_id
+# relation_to_id = train.relation_to_id
+# # 指定要写入的文件路径
+# output_file_path = '/home/lx/datasets/output_file.json'
+# # 打开文件并写入
+# with open(output_file_path, 'w', encoding='utf-8') as f:
+#     # 将字典转换为 JSON 格式并写入文件
+#     json.dump({'entity_to_id': entity_to_id, 'relation_to_id': relation_to_id}, f, ensure_ascii=False, indent=4)
+# print(f"Entities and relations have been written to {output_file_path}")
+
+
+my_model = RotatE(
+    triples_factory=train,
+    predict_with_sigmoid=True,
+    random_seed=42,
+)
+my_model.load_state_dict(checkpoint['model_state_dict'])
+
+triples = [
+    ("Jamaica", "language.human_language.countries_spoken_in", "Jamaican English"),
+    # ("Jamaican English", "language.human_language.countries_spoken_in", "Jamaica"),
+    # ("Jamaica", "location.country.languages_spoken", "Jamaican Creole English Language"),
+    # ("Jamaican Creole English Language", "location.country.languages_spoken", "Jamaica"),
+    # ("Jamaica", "location.country.languages_spoken", "Book"),
+    # ("Jamaica", "location.country.languages_spoken", "Tropical Cyclone"),
+    # ("Jamaica", "location.country.languages_spoken", "Ocho Rios"),
+    # ("Polish", "base.rosetta.rosetta_document.document_class", "Miscellaneous"),
+]
+
+# 转换为LongTensor
+triples_long_tensors = [torch.LongTensor([
+    train.entity_to_id[head],
+    train.relation_to_id[relation],
+    train.entity_to_id[tail]
+]) for head, relation, tail in triples]
+
+# 将它们合并为一个大的LongTensor，保持二维结构
+all_triples_long_tensor = torch.stack(triples_long_tensors, dim=0)
+
+print(all_triples_long_tensor)
+
+score_df = predict.predict_triples(
+    model=my_model,
+    triples=all_triples_long_tensor.to(device),
+    triples_factory=train
+)
+print("✨score_df⬇️")
+print(score_df)
+print("✨score_df⬆️")
+
+# df = score_df.process(factory=train).df
+# df.nlargest(n=5, columns="score")
+
+# 假设 df 是你的 DataFrame
+df = score_df.process(factory=train).df
+# 检查列名和数据类型
+print(df.columns)
+print(df['score'].dtype)
+# 确认数据类型是数值型
+df['score'] = pd.to_numeric(df['score'], errors='coerce')
+# 检查数据是否有缺失值
+# print(df['score'].isnull().sum())
+# 筛选出“score”列前 5 个最大值
+top_n_scores = df.nlargest(n=10, columns='score')
+print(top_n_scores)
+
+# 释放显存
+del my_model
+torch.cuda.empty_cache()
+print("✨ Done ⬆️")
+
+# print("✨predict_hrt⬇️")
+# # Original tensor
+# hrt_single = torch.LongTensor([0, 189, 655])
+# # Reshape to (1, 3)
+# hrt_batch = hrt_single.view(1, 3)
+# # Verify the shape
+# print(hrt_batch.shape)  # Should output torch.Size([1, 3])
+# test_result = my_model.predict_hrt(LongTensor(hrt_batch))
+# print(test_result)
+# print("✨predict_hrt⬆️")
+
+# print("✨df⬇️")
+# print(df)
+# print("✨df⬆️")
+# print()
+# pred = predict.predict_target(
+#     model=my_model,
+#     head="Jamaican English",
+#     relation="language.human_language.countries_spoken_in",
+#     triples_factory=train,
+# )
+# print("✨pred⬇️")
+# print(pred)
+# print("✨pred⬆️")
+# pred_filtered = pred.filter_triples(train)
+# print("✨pred_filtered⬇️")
+# print(pred_filtered)
+# print("✨pred_filtered⬆️")
+# pred_filtered_score = pred_filtered.df
+# print("✨pred_filtered_score⬇️")
+# print(pred_filtered_score)
+# print("✨pred_filtered_score⬆️")

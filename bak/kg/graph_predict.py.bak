@@ -1,0 +1,24 @@
+from pykeen.pipeline import pipeline
+from pykeen.predict import predict_target
+
+# 从保存的目录中加载已经训练好的模型
+result = pipeline(
+    model='RotatE',
+    dataset=None,
+    training=None,
+    testing=None,
+    validation=None,
+    metadata=None,
+    directory='graph1_rotate'
+)
+
+# 进行预测，替换成自定义数据中的实际头实体和关系
+pred = predict_target(
+    model=result.model,
+    head="Jamaica",
+    relation="meteorology.cyclone_affected_area.cyclones",
+    triples_factory=result.training
+)
+
+# 打印预测结果
+print(pred.df)

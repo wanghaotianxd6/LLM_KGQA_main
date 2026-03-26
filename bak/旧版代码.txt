@@ -1,0 +1,36 @@
+    def check_prompt_length_factory(self, prompt, list_of_paths, maximum_token, answer):
+        """
+        检查输入提示是否太长。如果太长，则删除路径（除了包含答案的路径）直到长度符合要求。
+        参数:
+            prompt (str): 输入的提示字符串。
+            list_of_paths (list): 路径字符串列表。
+            maximum_token (int): 允许的最大令牌数。
+            answer (str): 如果路径中包含该答案，则不应被删除。
+        返回:
+            str: 调整后的路径，符合令牌限制。
+        """
+        # 将所有路径合并成一个字符串
+        all_paths = "\n".join(list_of_paths)
+        all_tokens = prompt + all_paths + answer
+        # 如果总令牌数在限制范围内，返回所有路径
+        if self.tokenize(all_tokens) < maximum_token:
+            return all_paths
+        # 保留包含answer的路径
+        protected_paths = [p for p in list_of_paths if answer in p]
+        remaining_paths = [p for p in list_of_paths if answer not in p]
+        # 设置随机种子
+        random.seed(42)
+        # 随机打乱其余的路径
+        # random.shuffle(remaining_paths)
+        # 初始化新的路径列表，包括保护的路径
+        new_list_of_paths = protected_paths[:]
+        # 检查包括保护路径在内的提示长度
+        for p in remaining_paths:
+            tmp_all_paths = "\n".join(new_list_of_paths + [p])
+            if self.tokenize(prompt+tmp_all_paths+answer) > maximum_token:
+                break  # 如果超过最大令牌数，停止添加路径
+            new_list_of_paths.append(p)
+        # 打乱路径的顺序
+        random.shuffle(new_list_of_paths)
+        # 返回调整后的路径
+        return "\n".join(new_list_of_paths)

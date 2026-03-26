@@ -1,0 +1,17 @@
+"my_training_set": {
+  "file_name": "/home/lx/data_kgqa/llm_train_set/merged/training_set.json"
+},
+"medkgqa_training_set": {
+"file_name": "/home/lx/datasets2025/standard/rog_train_set/merged/training_set.json"
+},
+"rog_med_train": {
+"file_name": "/home/lx/datasets/rog_med_train.json",
+"formatting": "alpaca",
+"columns": {
+  "prompt": "instruction",
+  "query": "input",
+  "response": "output",
+  "system": "system",
+  "history": "history"
+}
+},

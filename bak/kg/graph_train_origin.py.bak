@@ -1,0 +1,97 @@
+from pykeen.triples import TriplesFactory
+from pykeen.pipeline import pipeline
+from pykeen.datasets import get_dataset
+from pykeen.predict import predict_target
+from pykeen import predict
+
+# 加载训练数据
+training_path = '/home/lx/coding2024/reasoning-on-graphs/src/datasets_parse/graph/train.txt'
+testing_path = '/home/lx/coding2024/reasoning-on-graphs/src/datasets_parse/graph/test.txt'
+validation_path = '/home/lx/coding2024/reasoning-on-graphs/src/datasets_parse/graph/valid.txt'
+training_triples_factory = TriplesFactory.from_path(training_path)
+testing_triples_factory = TriplesFactory.from_path(
+    testing_path,
+    entity_to_id=training_triples_factory.entity_to_id,
+    relation_to_id=training_triples_factory.relation_to_id
+)
+validation_triples_factory = TriplesFactory.from_path(validation_path)
+# training_triples_factory, testing_triples_factory, validation_triples_factory = triples_factory.split(
+#     ratios=[0.98, 0.01, 0.01],
+#     random_state=42,  # 设置随机种子以确保可重复性
+# )
+result = pipeline(
+    training=training_triples_factory,
+    validation=testing_triples_factory,
+    testing=validation_triples_factory,
+    model='RotatE',
+    optimizer='Adam',
+    training_kwargs=dict(
+        num_epochs=500,
+        batch_size=2048,
+        checkpoint_name='my_checkpoint.pt',
+        checkpoint_frequency=5,
+        checkpoint_directory='/home/lx/coding2024/kg/checkpoint_dir',
+    ),
+    # optimizer_kwargs={
+    #     'lr': 0.01,
+    # },
+    # negative_sampler='basic',
+    random_seed=42
+)
+
+result.save_to_directory('/home/lx/coding2024/kg/graph_rotate')
+
+# 查看结果
+# print(result)
+
+# 打印训练结果
+# print(result.metric_results)
+
+# # 进行预测，替换成自定义数据中的实际头实体和关系
+# pred = predict_target(
+#     model=result.model,
+#     head="Jamaica",
+#     tail="Jamaican English",
+#     triples_factory=result.training,
+# )
+#
+# # 打印预测结果
+# print(pred.df)
+
+score_df = predict.predict_triples(
+    model=result.model,
+    triples=[("Jamaica", "language.human_language.countries_spoken_in", "Jamaican English"),
+             ("Jamaica", "location.country.languages_spoken", "Jamaican Creole English Language"),
+             ("Jamaica", "location.country.languages_spoken", "Book")],
+    triples_factory=result.training,
+)
+
+print("✨score_df⬇️")
+print(score_df)
+print("✨score_df⬆️")
+df = score_df.process(factory=result.training).df
+df.nlargest(n=2, columns="score")
+print("✨df⬇️")
+print(df)
+print("✨df⬆️")
+
+# score_df = predict.predict_triples(
+#     model=result.model,
+#     triples=[("Jamaica", "language.human_language.countries_spoken_in", "Jamaican English")],
+#     triples_factory=result.training,
+# )
+#
+# score_df2 = predict.predict_triples(
+#     model=result.model,
+#     triples=[("Jamaica", "language.human_language.countries_spoken_in", "Jamaican Creole English Language")],
+#     triples_factory=result.training,
+# )
+#
+# score_df3 = predict.predict_triples(
+#     model=result.model,
+#     triples=[("Jamaica", "location.country.languages_spoken", "Book")],
+#     triples_factory=result.training,
+# )
+
+# print(score_df2)
+# print(score_df3)
